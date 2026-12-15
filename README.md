@@ -1,45 +1,26 @@
-# osteosarcoma-Mn-programs
-
-Analysis code for:
-
-**Cell-type-specific distribution of manganese-related gene programs in the osteosarcoma microenvironment: an integrative single-cell, spatial and Mendelian randomization study**
-
-Yizhe He, Meiyun Zhao, Zhi Zeng, Xiaoxu Wang. The Second Affiliated Hospital of the University of South China, Hengyang, China.
-
-The study is purely computational and uses only publicly available, de-identified data. No data files are stored in this repository; see *Data* below.
-
-## Scripts
-
-Run from the project root, in this order.
-
-| Script | Content |
-|---|---|
-| `scripts/00_main_all_lessons.R` | Main analysis: data download and processing, curated Mn-related tiers (T1–T4), two-sample and multivariable Mendelian randomization, single-cell QC, integration, annotation and tier scoring (discovery and validation cohorts), patient-level pseudobulk tests, CellChat, bulk cohorts (TARGET-OS, GSE21257), Visium spatial analysis, drug–gene interactions and clinical-trial search |
-| `scripts/19_revision_checks.R` | Revision analyses and final main figures (Figs 1–8): figure theme, patient-level re-analysis of the spatial data (19 patients), MR with FinnGen R13, MVMR diagnostics, survival analyses and random gene-set controls |
-| `scripts/20_supplementary_figures_and_spatial_revision.R` | Supplementary Figures S1–S4, Additional file 1, the lesion-level spatial analyses with 25 lesions (MR10A and MR10B treated as separate lesions; MR11A and MR11B combined) and the final Figure 5 |
-
-The scripts were written step by step during the analysis and contain intermediate checks. Lines that only acted on the authors' local file system (renaming, opening files, setting the working directory) are commented out and marked `[local-only, disabled for public release]`.
-
-## Data
-
-| Data | Source |
-|---|---|
-| Discovery single-cell RNA-seq (11 patients) | GEO GSE152048 |
-| Validation single-cell RNA-seq (6 treatment-naive patients) | GEO GSE162454 |
-| Visium spatial transcriptomics (26 sections, 19 patients) | GEO GSE293065 |
-| Bulk expression and clinical data | GEO GSE21257; TARGET-OS via the UCSC Xena GDC hub |
-| Whole-blood Mn GWAS (HUNT, MoBa, PIVUS) | DataverseNO, doi:10.18710/UYPCL0 |
-| Osteosarcoma and bone cancer GWAS | FinnGen release R13 (C3_OSTEOSARCOMA_WIDE, C3_BONE_CARTILAGE) |
-| Serum iron GWAS | IEU OpenGWAS, ieu-a-1049 |
-
-Raw data are expected under `data_raw/`, intermediate objects are written to `data_proc/`, results to `results/` and final figures to `results/figures/final/` and `final/`.
-
-Access to IEU OpenGWAS requires a personal token. Store it in your `.Renviron` file as `OPENGWAS_JWT=...`; it is read with `Sys.getenv("OPENGWAS_JWT")` and is never written in the scripts.
-
-## Main software
-
-R with Seurat, harmony, scDblFinder, CellChat, TwoSampleMR (v0.7.14), MRPRESSO, MVMR, ieugwasr, nlme, survival, data.table, ggplot2, patchwork, ggrastr, magick and qpdf. Package versions are printed in `scripts/19_revision_checks.R` (step 494).
-
-## License
-
-MIT (see `LICENSE`).
+Manganese-related gene programs in osteosarcoma
+Cell-type-specific distribution of manganese-related gene programs in the osteosarcoma microenvironment: an integrative single-cell and spatial transcriptomic study
+Yizhe He, Meiyun Zhao, Zhi Zeng and Xiaoxu Wang
+Scope and version history
+This repository contains the original research scripts and an extension for the exploratory osteoclast analyses. Historical scripts include Mendelian randomization and related GWAS analyses from an earlier project version. Those analyses are outside the current manuscript. The GWAS data and credentials used in those sections are unnecessary for the transcriptomic analyses. Legacy figure and table numbers vary. The manuscript contains seven main figures, one main table, Figs S1–S6 and Tables S1–S6.
+Inputs
+Single-cell discovery and validation cohorts are GEO GSE152048 and GSE162454.
+Spatial analyses use GEO GSE293065, with 26 sections from 19 patients. MR10A and MR10B are separate relapses. MR11A and MR11B are sections of one lesion.
+Bulk cohorts are TARGET-OS from UCSC Xena GDC and GEO GSE21257. The latter includes metastases at diagnosis and during follow-up.
+Analysis files
+The original R scripts are a record of sequential work, including intermediate checks and earlier variants. Review local paths, package setup and input files before running individual sections. Running every line in order is unnecessary.
+scripts/00_main_all_lessons.R contains the original processing and analyses, including single-cell annotation, Seurat module scoring, Harmony, CellChat, bulk, spatial and drug annotations.
+scripts/19_revision_checks.R contains checks, matched random controls, survival analyses and earlier figure preparation.
+scripts/20_supplementary_figures_and_spatial_revision.R documents supplementary figures and the 25-lesion spatial revision.
+scripts/21_export_pairs.R reconstructs the inputs for the added osteoclast comparisons from annotated Seurat objects. It consolidates the original export steps and checks expected dimensions.
+scripts/B05_matched.py computes the comparisons in Tables S6a–c. scripts/b5audit.py produces Fig. S5. scripts/checkR.py checks the discovery osteoclast T1 random control in Table S5a.
+Running the exploratory analyses
+Use a fresh working copy from the repository root. Place the annotated RNA objects from the original pipeline in data_proc/sc_annotated.rds and data_proc/sc_val_annotated.rds. The R export needs Seurat v5 and Matrix. Python dependencies are Python 3.12, NumPy, pandas, SciPy 1.11 or later and Matplotlib.
+```sh
+Rscript scripts/21_export_pairs.R
+python scripts/B05_matched.py upload/B05_matched_input.csv.gz upload/B05_all_patient_pairs.csv
+python scripts/checkR.py
+python scripts/b5audit.py
+```
+The R export writes local intermediate files in upload/. Keep those files and data_proc/ out of version control. Do not redistribute source data or individual-level summaries without checking the applicable data terms. The Python steps write matched.csv, omit.csv, pooled.csv and Figure_S5_B05.pdf. The discovery T1 contrast against osteoblastic tumour cells should be approximately 0.6492. The original and expanded matched analyses have different simulation sizes and multiple-testing families. Preserve gene order for seeded sampling.
+The analyses concern transcriptional scores. They do not directly measure manganese uptake or pathway activation. The original code is distributed under the repository's MIT licence.
