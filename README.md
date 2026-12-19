@@ -6,44 +6,95 @@ Yizhe He, Meiyun Zhao, Zhi Zeng and Xiaoxu Wang
 
 ## Scope and version history
 
-This version covers the transcriptomic and drug annotation analyses in the submission. Earlier commits preserve exploratory genetic analyses outside the manuscript. The submission has seven main figures, one main table, Figures S1–S6 and Tables S1–S6. The osteoclast extension is exploratory.
+This repository contains the analysis code for the transcriptomic and drug annotation analyses presented in the manuscript. Earlier commits preserve exploratory genetic analyses outside the current manuscript.
 
-## Inputs
+The manuscript includes seven main figures, one main table, Supplementary Figures S1–S8 and Supplementary Tables S1–S8.
 
-- Single-cell discovery and validation cohorts are GEO GSE152048 and GSE162454.
-- Spatial analyses use GEO GSE293065, with 26 sections from 19 patients. MR10A and MR10B are separate relapses. MR11A and MR11B are sections of one lesion.
-- Bulk cohorts are TARGET-OS from UCSC Xena GDC and GEO GSE21257. The latter includes metastases at diagnosis and during follow-up.
+Additional exploratory analyses examine osteoclast differentiation, endothelial STING1 and CGAS expression, spatial associations and non-malignant bone marrow reference data.
+
+## Public datasets
+
+| Dataset | Description |
+|---|---|
+| GSE152048 | Osteosarcoma single-cell discovery cohort |
+| GSE162454 | Treatment-naive osteosarcoma validation cohort |
+| GSE293065 | Osteosarcoma spatial transcriptomics |
+| TARGET-OS | Bulk RNA sequencing and clinical outcomes |
+| GSE21257 | Independent bulk expression and clinical cohort |
+| GSE246769 | Human osteoclast differentiation |
+| GSE253355 | Non-malignant human bone marrow atlas |
+
+Spatial analyses include 26 sections from 19 patients. MR10A and MR10B represent separate relapse lesions, whereas MR11A and MR11B represent sections from the same lesion.
+
+GSE21257 includes metastases present at diagnosis or occurring within five years of follow-up.
 
 ## Analysis files
 
-Use the repository root as the working directory. The three R analysis notebooks retain the original step numbers, with gaps and intermediate plots. Run relevant sections in order in a fresh working copy. Some sections download large files or overwrite derived results. Live databases and package versions can change the output.
+The original R scripts retain the sequential analysis steps, intermediate checks and earlier analytical variants. Review local paths, package requirements and input files before running individual sections.
 
-- scripts/00_main_all_lessons.R contains the original processing and analyses, including single-cell annotation, Seurat module scoring, Harmony, CellChat, bulk, spatial and drug annotations.
-- scripts/19_revision_checks.R prepares main figure panels, the 19-patient Figure 5 cache, Figure S4 (survival) and matched random controls.
-- scripts/20_supplementary_figures_and_spatial_revision.R creates Figures S1–S3 and Figure 5, including the 25-lesion analysis. The 24-lesion calculation is retained for comparison only.
-- scripts/21_export_pairs.R reconstructs the inputs for the added osteoclast comparisons from annotated Seurat objects. It consolidates the original export steps and checks expected dimensions.
-- scripts/B05_matched.py computes the comparisons in Tables S6a–c. scripts/b5audit.py produces Fig. S5. scripts/checkR.py checks the discovery osteoclast T1 random control in Table S5a.
+| Script | Description |
+|---|---|
+| scripts/00_main_all_lessons.R | Original data processing, single-cell annotation, module scoring, Harmony integration, CellChat, bulk expression, spatial analyses and drug annotations |
+| scripts/19_revision_checks.R | Main figure preparation, survival analyses, spatial checks and expression-matched random gene-set controls |
+| scripts/20_supplementary_figures_and_spatial_revision.R | Supplementary figures and revised spatial analyses, including the 25-lesion comparison |
+| scripts/21_export_pairs.R | Reconstruction of patient-level contrasts for exploratory osteoclast analyses |
+| scripts/B05_matched.py | Expression-matched comparisons and sensitivity analyses for Table S6 |
+| scripts/b5audit.py | Patient-level osteoclast comparisons for Figure S5 |
+| scripts/checkR.py | Verification of the discovery osteoclast T1 random gene-set control |
+| [scripts/cam4/](scripts/cam4/) | Supplementary analyses B06–B13 for Figures S7–S8 and Tables S7–S8 |
 
-## Setup and figure dependencies
+## Supplementary analysis workflow
 
-Use R with Seurat v5, data.table, scDblFinder, harmony, CellChat, presto, hdf5r, R.utils, readxl, openxlsx, lumiHumanAll.db, AnnotationDbi, jsonlite, survival, nlme, ggplot2, ggrepel, patchwork (with free), grid, ggrastr, scales, pheatmap, ragg, magick and qpdf. The download sections also use command-line curl. The plotting code assumes Arial and Cairo support.
+The [scripts/cam4](scripts/cam4/) directory contains the following modules.
 
-1. Run the relevant processing sections of 00 before 19. Include the Figure 2 cache and the GSE21257 random null distributions. The scripts use data_raw/, data_proc/ and results/ locally.
-2. Run 19 before 20. For 20 place the manuscript supplement at `results/tables/Additional_file_2.xlsx` for the S1_tier_genes check. It also reads the raw and annotated single-cell objects, the spatial sample folders, within-section correlations and `results/figures/final/fig5_data_19pt.rds`.
-3. The optional `final/S1_to_S4.pdf` is a partial proof. Figure S5 is produced separately below. Figure 1 and Figure S6 are schematics. Final typesetting and workbook assembly are separate from these notebooks.
+| Module | Analysis |
+|---|---|
+| B06 | Patient-level endothelial expression and T4 component analysis |
+| B07 | STING1 sensitivity analysis and spatial associations |
+| B08 | External reference dataset preparation |
+| B09 | Osteoclast differentiation analysis |
+| B10 | Non-malignant bone marrow reference analysis |
+| B11 | Cell-count threshold sensitivity and gene expression direction |
+| B12 | Supplementary Figures S7 and S8 |
+| B13 | Supplementary statistical table collection and verification |
 
-To check syntax without downloading data or executing analyses, run this in R from the repository root.
+Detailed execution instructions are provided in the [supplementary workflow README](scripts/cam4/README.md).
 
-```r
-for (f in list.files("scripts", pattern = "[.]R$", full.names = TRUE)) {
-  parse(file = f, encoding = "UTF-8")
-  message("OK  ", f)
-}
-```
+## Software requirements
 
-## Running the exploratory analyses
+The analyses use R and Python.
 
-Use a fresh working copy from the repository root. Place the annotated RNA objects from the original pipeline in data_proc/sc_annotated.rds and data_proc/sc_val_annotated.rds. The R export needs Seurat v5 and Matrix. Python dependencies are Python 3.12, NumPy, pandas, SciPy 1.11 or later and Matplotlib.
+Principal R packages include:
+
+- Seurat v5
+- Matrix
+- data.table
+- ggplot2
+- harmony
+- CellChat
+- survival
+- nlme
+- hdf5r
+
+Python dependencies for the exploratory osteoclast analyses include:
+
+- Python 3.12
+- NumPy
+- pandas
+- SciPy 1.11 or later
+- Matplotlib
+
+Additional package requirements are specified in the individual scripts.
+
+## Running the analyses
+
+Use the repository root as the working directory and a fresh R session.
+
+The original analysis scripts contain sequential research steps. Some sections download large files or generate intermediate results. Run the relevant sections in the documented order.
+
+### Exploratory osteoclast analyses
+
+Prepare the annotated Seurat objects generated by the original analysis pipeline.
 
 ```sh
 Rscript scripts/21_export_pairs.R
@@ -52,6 +103,66 @@ python scripts/checkR.py
 python scripts/b5audit.py
 ```
 
-The R export writes local intermediate files in upload/. Keep those files and data_proc/ out of version control. Do not redistribute source data or individual-level summaries without checking the applicable data terms. The Python steps write matched.csv, omit.csv, pooled.csv and Figure_S5_B05.pdf. The discovery T1 contrast against osteoblastic tumour cells should be approximately 0.6492. The original and expanded matched analyses have different simulation sizes and multiple-testing families. Preserve gene order for seeded sampling.
+The R export generates intermediate files in the local upload directory. The Python scripts generate matched.csv, omit.csv, pooled.csv and Figure_S5_B05.pdf.
 
-The analyses concern transcriptional scores. They do not directly measure manganese uptake or pathway activation. The original code is distributed under the repository's MIT licence.
+The original and expanded expression-matched analyses use different simulation sizes and multiple-testing families. Preserve gene order for seeded sampling.
+
+### Endothelial and external reference analyses
+
+```r
+source("scripts/cam4/run.R")
+
+run_cam4(
+  root = "/path/to/project",
+  id = "analysis01",
+  fetch = TRUE
+)
+```
+
+Replace the example path with the local project directory.
+
+Required inputs include the annotated Seurat objects, spatial count matrices and external reference datasets. Missing external reference files can be downloaded through B08.
+
+Results are stored under results/CAM4/ in separate run directories.
+
+## Statistical considerations
+
+Single-cell comparisons use patient-level or donor-level summaries to account for the hierarchical structure of the data.
+
+Statistical analyses include paired Wilcoxon signed-rank tests, exact sign tests, expression-matched random gene-set comparisons, Spearman correlations, partial rank correlations, linear mixed models, logistic regression and Cox proportional hazards models.
+
+Benjamini–Hochberg correction is applied within the specified testing families.
+
+Exploratory sensitivity analyses evaluate alternative gene sets, individual gene contributions, reference cell populations and cell-count thresholds.
+
+## Reproducibility
+
+The supplementary workflow includes statistical consistency checks and records session information.
+
+Random seeds are specified where applicable. Package versions, database updates and differences in computing environments may affect some outputs.
+
+Researchers should review the individual scripts and manuscript methods when reproducing the analyses.
+
+## Data availability
+
+The source datasets are publicly available through the following repositories:
+
+- [NCBI Gene Expression Omnibus](https://www.ncbi.nlm.nih.gov/geo/)
+- [UCSC Xena](https://xenabrowser.net/)
+- [Genomic Data Commons](https://portal.gdc.cancer.gov/)
+
+Raw expression matrices, large intermediate objects and individual-level derived files are excluded from this repository.
+
+Users should follow the applicable data access and redistribution policies of the original repositories.
+
+## Interpretation
+
+These analyses characterize manganese-related transcriptional programs across cell populations in the osteosarcoma microenvironment.
+
+Gene expression differences do not directly establish manganese uptake, intracellular manganese concentrations, enzyme activity, pathway activation or causal mechanisms.
+
+The external reference analyses provide biological context for the observed transcriptional patterns.
+
+## License
+
+The original analysis code is distributed under the MIT License. See the [LICENSE](LICENSE) file for details.
